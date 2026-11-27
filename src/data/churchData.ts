@@ -51,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "contact", label: "አድራሻ" },
 ];
 
-export const SERVICE_TIMES: ServiceTime[] = [
+export const LEGACY_SERVICE_TIMES: ServiceTime[] = [
   {
     id: "s1",
     title: "የእሁድ ዋና አምልኮ",
@@ -105,6 +105,54 @@ export const SERVICE_TIMES: ServiceTime[] = [
     place: "የዝማሬ ክፍል",
     detail: "ለእሁድ አምልኮ የሚዘጋጁ የዝማሬ ቡድኖች የድምፅ፣ የመሳሪያ እና የመንፈሳዊ ዝግጅት ያደርጋሉ።",
     icon: "choir",
+  },
+];
+
+export const SERVICE_TIMES: ServiceTime[] = [
+  {
+    id: "s1",
+    title: "የእሁድ ዋና አምልኮ",
+    day: "እሁድ",
+    time: "3፡30 - 6፡30 ሰዓት",
+    place: "ዋና አዳራሽ",
+    detail: "የቃል ስብከት፣ የመዝሙር አምልኮ እና የጋራ ጸሎት የሚካሄድበት ዋና የእሁድ ጉባኤ።",
+    icon: "sunrise",
+  },
+  {
+    id: "s2",
+    title: "የጸሎት እና ታምራት ጊዜ",
+    day: "ማክሰኞ",
+    time: "4፡00 - 8፡00 ሰዓት",
+    place: "ዋና አዳራሽ",
+    detail: "የጋራ ጸሎት፣ ምልጃ እና የእግዚአብሔር ታምራት የሚነገርበት፤ እምነትን የሚያጠናክር የምሽት ጉባኤ።",
+    icon: "prayer",
+  },
+  {
+    id: "s3",
+    title: "የትምህርት ጊዜ",
+    day: "ረቡዕ",
+    time: "11፡30 - 1፡00 ሰዓት",
+    place: "ዋና አዳራሽ",
+    detail: "የመጽሐፍ ቅዱስ ጥናትና ትምህርት፤ በቃሉ ላይ የተመሠረተ እውቀትን የሚያሳድግ የሳምንቱ አጋማሽ ጉባኤ።",
+    icon: "book",
+  },
+  {
+    id: "s4",
+    title: "የጾም ጸሎት",
+    day: "አርብ",
+    time: "3፡30 - 7፡00 ሰዓት",
+    place: "ዋና አዳራሽ",
+    detail: "በጾም ቀናት የሚደረግ የጋራ ጸሎትና ምልጃ፤ መንፈሳዊ ጥንካሬንና ጸጋን የምንፈልግበት ጊዜ።",
+    icon: "prayer",
+  },
+  {
+    id: "s5",
+    title: "የወጣቶች ፕሮግራም",
+    day: "ቅዳሜ",
+    time: "10፡00 - 12፡00 ሰዓት",
+    place: "ትንሹ አዳራሽ",
+    detail: "የመንፈሳዊ እድገት ትምህርት፣ የውይይት ጊዜ እና የአገልግሎት ስልጠና ለወጣቶች የተዘጋጀ ልዩ ፕሮግራም።",
+    icon: "youth",
   },
 ];
 

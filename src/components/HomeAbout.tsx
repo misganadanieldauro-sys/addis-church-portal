@@ -1,18 +1,15 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Calendar,
-  ClockCountdown,
   Confetti,
+  Cross,
   HandHeart,
   Heart,
   MapPin,
   MusicNotes,
-  Play,
   Quotes,
   Sparkle,
-  Ticket,
   Users,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -24,9 +21,7 @@ import {
   LEADERS,
   LOGO_URL,
   MINISTRIES,
-  SERMONS,
   SERVICE_TIMES,
-  VERSES,
 } from "../data/churchData";
 import type { Ministry, PageKey, Sermon } from "../types";
 
@@ -75,44 +70,22 @@ function SectionTitle({
   );
 }
 
-function VerseCard() {
-  const [index, setIndex] = useState(0);
-  const verse = VERSES[index % VERSES.length];
-  return (
-    <motion.div
-      key={verse.id}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="rounded-2xl border border-emerald-200/70 bg-white/90 p-5 shadow-sm"
-    >
-      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-        <Quotes size={13} weight="fill" /> የዕለቱ ቃል
-      </p>
-      <p className="mt-3 font-display text-[17px] leading-relaxed text-slate-900">“{verse.text}”</p>
-      <p className="mt-2 text-xs font-semibold text-amber-700">{verse.reference}</p>
-      <p className="mt-3 text-xs leading-relaxed text-slate-600">{verse.reflection}</p>
-      <button
-        onClick={() => setIndex((i) => i + 1)}
-        className="mt-4 flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-stone-100 active:scale-95"
-      >
-        ሌላ ጥቅስ <ArrowRight size={12} weight="bold" />
-      </button>
-    </motion.div>
-  );
-}
+
+const HERO_LOGO_URL =
+  "https://dala-prod-public-storage.s3.eu-west-1.amazonaws.com/attachments/5d4203a0-9c98-4474-95e2-9727b99c5257/1795099869913_images__1_.webp";
 
 export function HomePage({
   onNavigate,
   onGive,
   onPrayer,
-  onPlay,
 }: {
   onNavigate: (page: PageKey) => void;
   onGive: () => void;
   onPrayer: () => void;
   onPlay: (sermon: Sermon) => void;
 }) {
+  const reduce = useReducedMotion();
+
   const joinMinistry = (m: Ministry) => {
     toast.success(`ለ${m.title} ተግባራዊ አገልግሎት ፍላጎትዎ ተመዝግቧል። መሪው ${m.lead} ያገኝዎታል።`);
   };
@@ -128,93 +101,137 @@ export function HomePage({
           aria-hidden
           className="pointer-events-none absolute -right-24 top-6 h-80 w-80 opacity-[0.06] sm:h-[26rem] sm:w-[26rem]"
         />
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-12 sm:pt-16 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-12 sm:pt-16 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
+            className="order-2 lg:order-1 lg:self-center lg:py-4"
           >
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 shadow-sm">
-              ኢየሱስ ክርስቶስ ትናንትና፥ ዛሬም ለዘላለምም ያው ነው። ዕብ 13:8
-            </span>
-            <h1 className="mt-5 font-display text-3xl font-bold leading-[1.35] text-slate-900 sm:text-4xl lg:text-[2.7rem]">
+            <motion.h1
+              initial={reduce ? undefined : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+              className="mt-0 font-display text-3xl font-bold leading-[1.35] text-slate-900 sm:text-4xl lg:text-[2.7rem]"
+            >
               እንኳን ወደ <span className="text-emerald-800">{CHURCH.name}</span> በደህና መጡ
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+            </motion.h1>
+            <motion.p
+              initial={reduce ? undefined : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.22, ease: "easeOut" }}
+              className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+            >
               የክርስቶስን ወንጌል ለሁሉም በማድረስ፣ አማኞችን በሕያው የእግዚአብሔር ቃል በማነጽና ለፍሬያማ መንፈሳዊ አገልግሎት ለማብቃት እንተጋለን።
-            </p>
+            </motion.p>
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <motion.div
+              initial={reduce ? undefined : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.34, ease: "easeOut" }}
+              className="mt-6 flex flex-wrap gap-2.5"
+            >
               <button
-                onClick={onPrayer}
-                className="flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 active:scale-95"
+                onClick={() => onNavigate("about")}
+                className="flex items-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 active:scale-95"
               >
-                <Heart size={16} weight="fill" /> የጸሎት ጥያቄ ይላኩ
-              </button>
-              <button
-                onClick={() => onNavigate("sermons")}
-                className="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-stone-50 active:scale-95"
-              >
-                <Play size={15} weight="fill" className="text-emerald-700" /> ስብከቶችን ይመልከቱ
+                ስለ እኛ
               </button>
               <button
                 onClick={() => onNavigate("contact")}
-                className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+                className="flex items-center rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-stone-50 active:scale-95"
               >
-                <MapPin size={15} weight="bold" /> አድራሻ
+                አድራሻ
               </button>
-            </div>
+            </motion.div>
 
-            <div className="mt-7 grid gap-2 sm:grid-cols-3">
-              {[
-                { day: "እሁድ", label: "ዋና አምልኮ", time: "2፡30 - 6፡30" },
-                { day: "አርብ", label: "የወጣቶች ፕሮግራም", time: "6፡00 - 8፡00" },
-                { day: "ሐሙስ", label: "የቅዱስ ቃል ጥናት", time: "6፡00 - 7፡30" },
-              ].map((s) => (
-                <div
-                  key={s.day}
-                  className="rounded-xl border border-stone-200 bg-white/80 px-3 py-2.5"
-                >
-                  <p className="text-[11px] font-bold text-amber-700">{s.day}</p>
-                  <p className="mt-0.5 text-xs font-semibold text-slate-900">{s.label}</p>
-                  <p className="text-[11px] text-slate-500">{s.time}</p>
-                </div>
-              ))}
-            </div>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-            className="mt-10 space-y-3 lg:mt-0"
+            className="order-1 mb-10 flex flex-col items-center justify-center lg:order-2 lg:mb-0"
           >
-            <VerseCard />
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                <Ticket size={13} weight="fill" /> የመጪው እሁድ አምልኮ
-              </p>
-              <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-amber-950">
-                <ClockCountdown size={15} weight="bold" /> እሁድ 2፡30 · ዋና አዳራሽ
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-amber-900/80">
-                በዋና አዳራሽ የሚካሄደውን የአምልኮ ፕሮግራም በቀጥታ ስርጭት መከታተል ይችላሉ።
-              </p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  onClick={() => onNavigate("events")}
-                  className="rounded-lg bg-emerald-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-950"
+            <div className="relative grid h-[260px] w-[260px] place-items-center sm:h-[360px] sm:w-[360px]">
+              <motion.div
+                animate={reduce ? undefined : { opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
+                transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                className="pointer-events-none absolute inset-6 rounded-full bg-emerald-200/40 blur-3xl"
+              />
+              <motion.div
+                animate={reduce ? undefined : { opacity: [0.7, 1, 0.7], rotate: 360 }}
+                transition={
+                  reduce
+                    ? undefined
+                    : {
+                        rotate: { duration: 26, repeat: Infinity, ease: "linear" },
+                        opacity: { duration: 8, repeat: Infinity, ease: "easeInOut" },
+                      }
+                }
+                className="absolute inset-0 rounded-full border-2 border-dashed border-amber-300/70"
+              >
+                <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fdfcf8] p-1 text-amber-600">
+                  <motion.span
+                    className="block"
+                    animate={reduce ? undefined : { rotate: -360 }}
+                    transition={reduce ? undefined : { duration: 26, repeat: Infinity, ease: "linear" }}
+                  >
+                    <Cross size={18} weight="fill" />
+                  </motion.span>
+                </span>
+                <motion.span
+                  animate={
+                    reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
+                  }
+                  transition={
+                    reduce
+                      ? undefined
+                      : {
+                          rotate: { duration: 26, repeat: Infinity, ease: "linear" },
+                          opacity: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                          scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                        }
+                  }
+                  className="absolute bottom-3 left-4 text-emerald-600"
                 >
-                  ፕሮግራሞችን ይመልከቱ
-                </button>
-                <button
-                  onClick={onGive}
-                  className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100"
+                  <Cross size={16} weight="fill" />
+                </motion.span>
+                <motion.span
+                  animate={
+                    reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
+                  }
+                  transition={
+                    reduce
+                      ? undefined
+                      : {
+                          rotate: { duration: 26, repeat: Infinity, ease: "linear" },
+                          opacity: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
+                          scale: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
+                        }
+                  }
+                  className="absolute bottom-3 right-4 text-amber-500"
                 >
-                  መስጠት
-                </button>
-              </div>
+                  <Cross size={16} weight="fill" />
+                </motion.span>
+              </motion.div>
+              <motion.div
+                whileHover={reduce ? undefined : { scale: 1.03 }}
+                className="relative grid place-items-center rounded-full bg-white p-5 shadow-lg ring-1 ring-emerald-100"
+              >
+                <motion.img
+                  src={HERO_LOGO_URL}
+                  alt="የቤተክርስቲያኑ ምልክት"
+                  loading="eager"
+                  animate={reduce ? undefined : { y: [0, -8, 0], scale: [1, 1.02, 1] }}
+                  transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                  className="h-[160px] w-[160px] rounded-full object-contain sm:h-[220px] sm:w-[220px]"
+                />
+              </motion.div>
             </div>
+            <p className="mt-6 max-w-xs text-center text-[13px] font-semibold leading-relaxed tracking-wide text-emerald-800 sm:max-w-sm">
+              “ኢየሱስ ክርስቶስ ትናንትና፥ ዛሬም ለዘላለምም ያው ነው።” · ዕብ 13:8
+            </p>
           </motion.div>
         </div>
       </section>
@@ -331,7 +348,7 @@ export function HomePage({
         <SectionTitle
           kicker="የሳምንቱ መርሃ ግብር"
           title="የአገልግሎት ሰዓታት"
-          desc="ስድስቱም የጋራ ጉባኤዎች በሳምንቱ ውስጥ ተዘጋጅተዋል — በሁሉም አገልግሎት ላይ እንኳን በደህና መጡ።"
+          desc="ሁሉም ሰዓታት በኢትዮጵያ አቆጣጠር ናቸው። የሳምንቱ የጋራ ጉባኤዎች መርሃ ግብር — በሁሉም አገልግሎት ላይ እንኳን በደህና መጡ።"
         />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICE_TIMES.map((s, i) => {
@@ -362,58 +379,6 @@ export function HomePage({
               </motion.div>
             );
           })}
-        </div>
-      </section>
-
-      {/* SERMONS PREVIEW */}
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">
-                የቅርብ ጊዜ ስብከቶች
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-                ቃሉን ያዳምጡ
-              </h2>
-            </div>
-            <button
-              onClick={() => onNavigate("sermons")}
-              className="flex items-center gap-1.5 rounded-lg border border-stone-300 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
-            >
-              ሁሉንም ስብከቶች <ArrowRight size={12} weight="bold" />
-            </button>
-          </div>
-
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            {SERMONS.slice(0, 3).map((s, i) => (
-              <motion.article
-                key={s.id}
-                {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.05 }}
-                className="flex flex-col rounded-2xl border border-stone-200 bg-[#fdfcf8] p-5"
-              >
-                <span className="w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">
-                  {s.topic}
-                </span>
-                <h3 className="mt-3 font-display text-base font-bold leading-snug text-slate-900">
-                  {s.title}
-                </h3>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  {s.speaker} · {s.scripture}
-                </p>
-                <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-slate-600">
-                  {s.summary}
-                </p>
-                <button
-                  onClick={() => onPlay(s)}
-                  className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-900 active:scale-95"
-                >
-                  <Play size={13} weight="fill" /> አድምጥ
-                </button>
-              </motion.article>
-            ))}
-          </div>
         </div>
       </section>
 
