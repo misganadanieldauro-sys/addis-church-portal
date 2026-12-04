@@ -41,6 +41,7 @@ import {
 } from "../data/churchData";
 import type { Ministry, PageKey, Sermon } from "../types";
 import MinistryJoinDialog from "./MinistryJoinDialog";
+import HeroNameRing from "./HeroNameRing";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -188,7 +189,7 @@ export function HomePage({
           aria-hidden
           className="pointer-events-none absolute -right-24 top-6 h-80 w-80 opacity-[0.06] sm:h-[26rem] sm:w-[26rem]"
         />
-        <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-12 sm:pt-16 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
+        <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-0 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10 lg:pt-16">
           <motion.div
             {...(reduce ? {} : staggerParent)}
             viewport={{ once: true, margin: "-40px" }}
@@ -229,9 +230,10 @@ export function HomePage({
 
           <motion.div
             style={reduce ? undefined : { scale: motifScale, opacity: motifOpacity }}
-            className="relative order-1 mb-0 flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-4 sm:min-h-[calc(100svh-5rem)] lg:order-2 lg:mb-0 lg:min-h-0 lg:px-0"
+            className="relative order-1 mb-0 flex min-h-[100svh] flex-col items-center justify-center lg:order-2 lg:mb-0 lg:min-h-0 lg:px-0"
           >
             <div className="relative grid h-[min(82vw,340px)] w-[min(82vw,340px)] place-items-center sm:h-[360px] sm:w-[360px]">
+              <HeroNameRing />
               <motion.div
                 animate={reduce ? undefined : { opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
                 transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
@@ -258,59 +260,63 @@ export function HomePage({
                     <Cross size={18} weight="fill" />
                   </motion.span>
                 </span>
-                <motion.span
-                  animate={
-                    reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
-                  }
-                  transition={
-                    reduce
-                      ? undefined
-                      : {
-                          rotate: { duration: 26, repeat: Infinity, ease: "linear" },
-                          opacity: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-                          scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-                        }
-                  }
-                  className="absolute bottom-3 left-4 text-emerald-600"
-                >
-                  <Cross size={16} weight="fill" />
-                </motion.span>
-                <motion.span
-                  animate={
-                    reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
-                  }
-                  transition={
-                    reduce
-                      ? undefined
-                      : {
-                          rotate: { duration: 26, repeat: Infinity, ease: "linear" },
-                          opacity: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
-                          scale: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
-                        }
-                  }
-                  className="absolute bottom-3 right-4 text-amber-500"
-                >
-                  <Cross size={16} weight="fill" />
-                </motion.span>
+                <span className="absolute left-[14.64%] top-[85.36%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fdfcf8] p-1 text-emerald-600">
+                  <motion.span
+                    className="block"
+                    animate={
+                      reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
+                    }
+                    transition={
+                      reduce
+                        ? undefined
+                        : {
+                            rotate: { duration: 26, repeat: Infinity, ease: "linear" },
+                            opacity: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                            scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                          }
+                    }
+                  >
+                    <Cross size={16} weight="fill" />
+                  </motion.span>
+                </span>
+                <span className="absolute left-[85.36%] top-[85.36%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fdfcf8] p-1 text-amber-500">
+                  <motion.span
+                    className="block"
+                    animate={
+                      reduce ? undefined : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9], rotate: -360 }
+                    }
+                    transition={
+                      reduce
+                        ? undefined
+                        : {
+                            rotate: { duration: 26, repeat: Infinity, ease: "linear" },
+                            opacity: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
+                            scale: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 },
+                          }
+                    }
+                  >
+                    <Cross size={16} weight="fill" />
+                  </motion.span>
+                </span>
               </motion.div>
               <motion.div
                 whileHover={reduce ? undefined : { scale: 1.03 }}
+                animate={reduce ? undefined : { y: [0, -8, 0], scale: [1, 1.02, 1] }}
+                transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
                 className="relative grid place-items-center rounded-full bg-white p-5 shadow-lg ring-1 ring-emerald-100"
               >
-                <motion.img
+                <img
                   src={HERO_LOGO_URL}
                   alt="የቤተክርስቲያኑ ምልክት"
                   loading="eager"
-                  animate={reduce ? undefined : { y: [0, -8, 0], scale: [1, 1.02, 1] }}
-                  transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                  className="h-[52vw] max-h-[210px] w-[52vw] max-w-[210px] rounded-full object-contain sm:h-[220px] sm:w-[220px]"
+                  className="h-[46vw] max-h-[185px] w-[46vw] max-w-[185px] rounded-full object-contain sm:h-[220px] sm:w-[220px]"
                 />
               </motion.div>
             </div>
             <p className="mt-6 hidden max-w-xs text-center text-[13px] font-semibold leading-relaxed tracking-wide text-emerald-800 sm:max-w-sm lg:block">
               “ኢየሱስ ክርስቶስ ትናንትና፥ ዛሬም ለዘላለምም ያው ነው።” · ዕብ 13:8
             </p>
-            <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 lg:hidden">
+            <div className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 lg:hidden">
               <motion.span
                 aria-hidden
                 animate={reduce ? undefined : { y: [0, 6, 0], opacity: [0.6, 1, 0.6] }}

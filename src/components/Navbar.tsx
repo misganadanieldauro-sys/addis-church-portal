@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar,
   Envelope,
@@ -38,6 +38,49 @@ export function ChurchMark({ size = 44 }: { size?: number }) {
 
 export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  const isHome = page === "home";
+
+  // Mobile home only: the bar stays out of the way on load and slides in
+  // once the visitor scrolls past the hero headline.
+  const [hidden, setHidden] = useState(
+    () =>
+      page === "home" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 1023px)").matches,
+  );
+
+  useEffect(() => {
+    if (!isHome) {
+      setHidden(false);
+      return;
+    }
+
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    const sync = () => {
+      if (desktop.matches) {
+        setHidden(false);
+        return;
+      }
+      const y = window.scrollY;
+      setHidden((prev) => {
+        if (y < 48) return true;
+        if (y >= 120) return false;
+        return prev;
+      });
+    };
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    desktop.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      desktop.removeEventListener("change", sync);
+    };
+  }, [isHome]);
+
+  const barHidden = hidden && !open;
 
   const go = (key: PageKey) => {
     onNavigate(key);
@@ -47,7 +90,18 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
   const live = () => toast.info("የእሁድ አምልኮ በቀጥታ ስርጭት ከ2፡30 ሰዓት ጀምሮ ይታያል።");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-[#fdfcf8]/90 backdrop-blur-lg">
+    <motion.header
+      animate={
+        reduce
+          ? { opacity: barHidden ? 0 : 1 }
+          : { y: barHidden ? "-110%" : "0%", opacity: 1 }
+      }
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      style={{ pointerEvents: barHidden ? "none" : "auto" }}
+      className={`z-50 border-b border-stone-200/80 bg-[#fdfcf8]/90 backdrop-blur-lg ${
+        isHome ? "fixed inset-x-0 top-0 lg:sticky" : "sticky top-0"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-20">
         <button
           onClick={() => go("home")}
@@ -182,7 +236,7 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }
 
