@@ -113,7 +113,26 @@ export interface Ministry {
   detail: string;
   meets: string;
   lead: string;
-  icon: "children" | "youth" | "women" | "men" | "choir" | "charity";
+  icon:
+    | "evangelism"
+    | "followup"
+    | "healing"
+    | "teaching"
+    | "prayer"
+    | "youth"
+    | "children"
+    | "women"
+    | "natanim"
+    | "fellowship"
+    | "family"
+    | "professionals"
+    | "building"
+    | "media"
+    | "choirHa"
+    | "choirLe"
+    | "choirShalom"
+    | "kabod"
+    | "karis";
 }
 
 export interface VerseDay {

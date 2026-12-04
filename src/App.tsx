@@ -7,10 +7,12 @@ import { ModalHost } from "./components/Modals";
 import { AboutPage, HomePage } from "./components/HomeAbout";
 import { ContactPage, EventsPage, SermonsPage } from "./components/SermonsEvents";
 import FulltimeMinistersPage from "./components/FulltimeMinistersPage";
+import SplashIntro from "./components/SplashIntro";
 import type { PageKey, Sermon } from "./types";
 
 export default function App() {
   const [page, setPage] = useState<PageKey>("home");
+  const [intro, setIntro] = useState(true);
   const [modal, setModal] = useState<"giving" | "prayer" | null>(null);
   const [current, setCurrent] = useState<Sermon | null>(null);
 
@@ -23,6 +25,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#fdfcf8] text-slate-900 antialiased">
+      <AnimatePresence>{intro && <SplashIntro onDone={() => setIntro(false)} />}</AnimatePresence>
+
       <Navbar
         page={page}
         onNavigate={navigate}

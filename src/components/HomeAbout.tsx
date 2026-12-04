@@ -1,18 +1,34 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
+  Baby,
+  BookOpenText,
+  Briefcase,
+  Broadcast,
+  Buildings,
   Calendar,
+  CaretDoubleDown,
   Confetti,
   Cross,
+  Crown,
+  FirstAidKit,
+  Guitar,
   HandHeart,
+  HandsPraying,
   Heart,
+  House,
   MapPin,
+  Megaphone,
+  MicrophoneStage,
   MusicNotes,
+  MusicNotesSimple,
   Quotes,
+  ShieldCheck,
   Sparkle,
   Users,
+  UsersThree,
 } from "@phosphor-icons/react";
-import { toast } from "sonner";
 import {
   ARTICLES,
   CHURCH,
@@ -24,12 +40,30 @@ import {
   SERVICE_TIMES,
 } from "../data/churchData";
 import type { Ministry, PageKey, Sermon } from "../types";
+import MinistryJoinDialog from "./MinistryJoinDialog";
 
-const fadeUp = {
-  initial: { opacity: 0, y: 22 },
-  whileInView: { opacity: 1, y: 0 },
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const reveal = {
+  initial: { opacity: 0, y: 28, filter: "blur(6px)" },
+  whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
   viewport: { once: true, margin: "-60px" },
-  transition: { duration: 0.5, ease: "easeOut" as const },
+  transition: { duration: 0.65, ease: EASE },
+};
+
+// Back-compat alias so any remaining {...fadeUp} spreads keep working.
+const fadeUp = reveal;
+
+const staggerParent = {
+  initial: "hidden",
+  whileInView: "show",
+  viewport: { once: true, margin: "-60px" },
+  variants: { show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } } },
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
 };
 
 const iconMap = {
@@ -42,12 +76,25 @@ const iconMap = {
 } as const;
 
 const ministryIcon: Record<Ministry["icon"], typeof Users> = {
-  children: Users,
+  evangelism: Megaphone,
+  followup: ShieldCheck,
+  healing: FirstAidKit,
+  teaching: BookOpenText,
+  prayer: HandsPraying,
   youth: Sparkle,
+  children: Baby,
   women: Heart,
-  men: HandHeart,
-  choir: MusicNotes,
-  charity: Confetti,
+  natanim: HandHeart,
+  fellowship: House,
+  family: UsersThree,
+  professionals: Briefcase,
+  building: Buildings,
+  media: Broadcast,
+  choirHa: MusicNotes,
+  choirLe: MusicNotesSimple,
+  choirShalom: MicrophoneStage,
+  kabod: Crown,
+  karis: Guitar,
 };
 
 function SectionTitle({
@@ -60,13 +107,43 @@ function SectionTitle({
   desc?: string;
 }) {
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">{kicker}</p>
-      <h2 className="mt-2 font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
+    <motion.div
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-60px" }}
+      variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+      className="mx-auto max-w-2xl text-center"
+    >
+      <motion.p
+        variants={{
+          hidden: { opacity: 0, y: 8, letterSpacing: "0.32em" },
+          show: { opacity: 1, y: 0, letterSpacing: "0.2em" },
+        }}
+        transition={{ duration: 0.5, ease: EASE }}
+        className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700"
+      >
+        {kicker}
+      </motion.p>
+      <motion.h2
+        variants={{
+          hidden: { opacity: 0, y: 24, clipPath: "inset(0 0 100% 0)" },
+          show: { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" },
+        }}
+        transition={{ duration: 0.7, ease: EASE }}
+        className="mt-2 font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl"
+      >
         {title}
-      </h2>
-      {desc && <p className="mt-3 text-sm leading-relaxed text-slate-600">{desc}</p>}
-    </div>
+      </motion.h2>
+      {desc && (
+        <motion.p
+          variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="mt-3 text-sm leading-relaxed text-slate-600"
+        >
+          {desc}
+        </motion.p>
+      )}
+    </motion.div>
   );
 }
 
@@ -86,14 +163,24 @@ export function HomePage({
 }) {
   const reduce = useReducedMotion();
 
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const motifScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const motifOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.35]);
+
+  const [joinTarget, setJoinTarget] = useState<Ministry | null>(null);
+
   const joinMinistry = (m: Ministry) => {
-    toast.success(`ለ${m.title} ተግባራዊ አገልግሎት ፍላጎትዎ ተመዝግቧል። መሪው ${m.lead} ያገኝዎታል።`);
+    setJoinTarget(m);
   };
 
   return (
     <div>
       {/* HERO */}
-      <section className="relative overflow-hidden">
+      <section ref={heroRef} className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-emerald-50 via-[#fdfcf8] to-[#fdfcf8]" />
         <img
           src={LOGO_URL}
@@ -103,32 +190,25 @@ export function HomePage({
         />
         <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-12 sm:pt-16 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
+            {...(reduce ? {} : staggerParent)}
+            viewport={{ once: true, margin: "-40px" }}
             className="order-2 lg:order-1 lg:self-center lg:py-4"
           >
             <motion.h1
-              initial={reduce ? undefined : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+              variants={staggerItem}
               className="mt-0 font-display text-3xl font-bold leading-[1.35] text-slate-900 sm:text-4xl lg:text-[2.7rem]"
             >
               እንኳን ወደ <span className="text-emerald-800">{CHURCH.name}</span> በደህና መጡ
             </motion.h1>
             <motion.p
-              initial={reduce ? undefined : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: "easeOut" }}
+              variants={staggerItem}
               className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
             >
               የክርስቶስን ወንጌል ለሁሉም በማድረስ፣ አማኞችን በሕያው የእግዚአብሔር ቃል በማነጽና ለፍሬያማ መንፈሳዊ አገልግሎት ለማብቃት እንተጋለን።
             </motion.p>
 
             <motion.div
-              initial={reduce ? undefined : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.34, ease: "easeOut" }}
+              variants={staggerItem}
               className="mt-6 flex flex-wrap gap-2.5"
             >
               <button
@@ -148,12 +228,10 @@ export function HomePage({
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-            className="order-1 mb-10 flex flex-col items-center justify-center lg:order-2 lg:mb-0"
+            style={reduce ? undefined : { scale: motifScale, opacity: motifOpacity }}
+            className="relative order-1 mb-0 flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-4 sm:min-h-[calc(100svh-5rem)] lg:order-2 lg:mb-0 lg:min-h-0 lg:px-0"
           >
-            <div className="relative grid h-[260px] w-[260px] place-items-center sm:h-[360px] sm:w-[360px]">
+            <div className="relative grid h-[min(82vw,340px)] w-[min(82vw,340px)] place-items-center sm:h-[360px] sm:w-[360px]">
               <motion.div
                 animate={reduce ? undefined : { opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
                 transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
@@ -225,13 +303,23 @@ export function HomePage({
                   loading="eager"
                   animate={reduce ? undefined : { y: [0, -8, 0], scale: [1, 1.02, 1] }}
                   transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                  className="h-[160px] w-[160px] rounded-full object-contain sm:h-[220px] sm:w-[220px]"
+                  className="h-[52vw] max-h-[210px] w-[52vw] max-w-[210px] rounded-full object-contain sm:h-[220px] sm:w-[220px]"
                 />
               </motion.div>
             </div>
-            <p className="mt-6 max-w-xs text-center text-[13px] font-semibold leading-relaxed tracking-wide text-emerald-800 sm:max-w-sm">
+            <p className="mt-6 hidden max-w-xs text-center text-[13px] font-semibold leading-relaxed tracking-wide text-emerald-800 sm:max-w-sm lg:block">
               “ኢየሱስ ክርስቶስ ትናንትና፥ ዛሬም ለዘላለምም ያው ነው።” · ዕብ 13:8
             </p>
+            <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 lg:hidden">
+              <motion.span
+                aria-hidden
+                animate={reduce ? undefined : { y: [0, 6, 0], opacity: [0.6, 1, 0.6] }}
+                transition={reduce ? undefined : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                className="text-amber-600"
+              >
+                                 <CaretDoubleDown size={22} weight="bold" />
+               </motion.span>
+             </div>
           </motion.div>
         </div>
       </section>
@@ -245,9 +333,6 @@ export function HomePage({
           <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-amber-200/40 blur-3xl" />
           <div className="relative grid items-center gap-7 lg:grid-cols-[1.05fr_1fr]">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 shadow-sm">
-                <Sparkle size={13} weight="fill" className="text-amber-600" /> የእግዚአብሔር ቤተሰብ
-              </span>
               <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
                 እንኳን ወደ ቤተክርስትያናችን በደህና መጡ
               </h2>
@@ -267,12 +352,9 @@ export function HomePage({
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-stone-200 pt-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-800 text-white">
-                      <Sparkle size={14} weight="fill" />
-                    </span>
                     <div>
                       <p className="text-xs font-bold text-slate-900">ፓስተር አስቻለው ሞላ</p>
-                      <p className="text-[11px] text-slate-500">የቤተክርስቲያናችን ፓስተር</p>
+                      
                     </div>
                   </div>
                   <p className="text-right text-xs font-semibold text-amber-800">
@@ -329,12 +411,12 @@ export function HomePage({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.6, ease: "easeOut" }}
-              className="relative"
+              className="relative hidden lg:block"
             >
               <div className="pointer-events-none absolute -inset-2 rounded-[1.75rem] bg-gradient-to-br from-emerald-200/50 to-amber-200/40 blur" />
               <img
-                src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1000&q=80"
-                alt="እንኳን ወደ ቤተክርስትያናችን በደህና መጡ"
+                src="https://dala-prod-public-storage.s3.eu-west-1.amazonaws.com/attachments/5d4203a0-9c98-4474-95e2-9727b99c5257/1796390851802_Gemini_Generated_Image_7v4q9i7v4q9i7v4q.webp"
+                alt="የቤተክርስትያናችን ህንፃ ውጫዊ እይታ"
                 loading="lazy"
                 className="relative w-full rounded-2xl border border-emerald-200/70 object-cover shadow-lg"
               />
@@ -389,7 +471,7 @@ export function HomePage({
           title="በአገልግሎት ውስጥ ይሳተፉ"
           desc="እያንዳንዱ ሰው ስጦታውን የሚጠቀምበት ቦታ አለው። ከስድስቱ አገልግሎቶች አንዱን ይምረጡ።"
         />
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {MINISTRIES.map((m, i) => {
             const Icon = ministryIcon[m.icon];
             return (
@@ -397,22 +479,26 @@ export function HomePage({
                 key={m.id}
                 {...fadeUp}
                 transition={{ ...fadeUp.transition, delay: i * 0.04 }}
-                className="group flex flex-col rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-300 hover:shadow-md"
+                role="button"
+                tabIndex={0}
+                aria-label={`${m.title} — ተቀላቀል`}
+                onClick={() => joinMinistry(m)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    joinMinistry(m);
+                  }
+                }}
+                className="group flex cursor-pointer items-start gap-2.5 rounded-2xl border border-stone-200 bg-white p-3.5 transition hover:border-amber-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100">
-                  <Icon size={19} weight="bold" />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100">
+                  <Icon size={17} weight="bold" />
                 </span>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{m.title}</h3>
-                <p className="mt-1 text-[11px] font-semibold text-emerald-800">{m.tagline}</p>
-                <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-600">{m.detail}</p>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-100 pt-3">
-                  <span className="text-[10px] text-slate-500">{m.meets}</span>
-                  <button
-                    onClick={() => joinMinistry(m)}
-                    className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-100 active:scale-95"
-                  >
-                    ተቀላቀል
-                  </button>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold leading-snug text-slate-900">{m.title}</h3>
+                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-emerald-800">
+                    {m.tagline}
+                  </p>
                 </div>
               </motion.div>
             );
@@ -483,6 +569,10 @@ export function HomePage({
           </div>
         </div>
       </section>
+      <MinistryJoinDialog
+        ministry={joinTarget}
+        onClose={() => setJoinTarget(null)}
+      />
     </div>
   );
 }

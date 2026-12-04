@@ -312,7 +312,7 @@ export function ContactPage({ onGive, onPrayer }: { onGive: () => void; onPrayer
 
           <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
             <iframe
-              title="Mekanisa Full Gospel Believers Church location map"
+              title="Mekanisa Full Gospel Atbiya Church location map"
               src={MAP_EMBED}
               className="h-64 w-full border-0"
               loading="lazy"
