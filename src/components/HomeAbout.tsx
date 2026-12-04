@@ -1,5 +1,14 @@
-import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import ScriptureDivider from "./ScriptureDivider";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowRight,
   Baby,
@@ -23,7 +32,6 @@ import {
   MicrophoneStage,
   MusicNotes,
   MusicNotesSimple,
-  Quotes,
   ShieldCheck,
   Sparkle,
   Users,
@@ -32,7 +40,6 @@ import {
 import {
   ARTICLES,
   CHURCH,
-  EVENTS,
   FAITH_POINTS,
   LEADERS,
   LOGO_URL,
@@ -55,6 +62,47 @@ const reveal = {
 // Back-compat alias so any remaining {...fadeUp} spreads keep working.
 const fadeUp = reveal;
 
+const IMPACT_STATS = [
+  { label: "አባላት", value: 1000, Icon: UsersThree },
+  { label: "ዞኖች", value: 6, Icon: MapPin },
+  { label: "ዓመታት አገልግሎት", value: 10, Icon: Calendar },
+  { label: "ጥምቀቶች", value: 300, Icon: HandsPraying },
+  { label: "የቤት ህብረቶች", value: 20, Icon: House },
+  { label: "አገልግሎት ዘርፎች", value: 10, Icon: Sparkle },
+];
+
+/** Counts up to `to` once scrolled into view; shows the final value when reduced motion is on. */
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce || typeof IntersectionObserver === "undefined") {
+      setValue(to);
+      return;
+    }
+    const controls = animate(0, to, {
+      duration: 1.2,
+      ease: "easeOut",
+      onUpdate: (v) => setValue(Math.round(v)),
+      onComplete: () => setValue(to),
+    });
+    return () => controls.stop();
+  }, [inView, reduce, to]);
+
+  return (
+    <span
+      ref={ref}
+      className="font-display text-2xl font-bold tabular-nums text-amber-300 sm:text-3xl lg:text-2xl"
+    >
+      {value}+
+    </span>
+  );
+}
+
 const staggerParent = {
   initial: "hidden",
   whileInView: "show",
@@ -68,12 +116,12 @@ const staggerItem = {
 };
 
 const iconMap = {
-  sunrise: Sparkle,
-  children: Users,
-  prayer: HandHeart,
-  youth: Heart,
+  sunrise: Cross,
+  children: Baby,
+  prayer: HandsPraying,
+  youth: Sparkle,
   choir: MusicNotes,
-  book: Quotes,
+  book: BookOpenText,
 } as const;
 
 const ministryIcon: Record<Ministry["icon"], typeof Users> = {
@@ -173,6 +221,9 @@ export function HomePage({
   const motifOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.35]);
 
   const [joinTarget, setJoinTarget] = useState<Ministry | null>(null);
+  const [showAllMinistries, setShowAllMinistries] = useState(false);
+  const [showAllServices, setShowAllServices] = useState(false);
+  const [showFullWelcome, setShowFullWelcome] = useState(false);
 
   const joinMinistry = (m: Ministry) => {
     setJoinTarget(m);
@@ -197,20 +248,29 @@ export function HomePage({
           >
             <motion.h1
               variants={staggerItem}
-              className="mt-0 font-display text-3xl font-bold leading-[1.35] text-slate-900 sm:text-4xl lg:text-[2.7rem]"
+              className="mt-0 text-balance text-center font-display text-3xl font-bold leading-[1.45] text-slate-900 sm:text-4xl sm:leading-[1.4] lg:text-left lg:text-[2.7rem] lg:leading-[1.35]"
             >
-              እንኳን ወደ <span className="text-emerald-800">{CHURCH.name}</span> በደህና መጡ
+              <span className="lg:hidden">
+                 “ኢየሱስ ክርስቶስ ትናንትና ዛሬ እስከ{" "}
+                 <span className="text-emerald-800">ለዘላለምም</span> ያው ነው።”
+                 <span className="mt-2 block whitespace-nowrap text-lg font-semibold text-emerald-800 sm:text-xl">
+                   ዕብ 13:8
+                 </span>
+               </span>
+              <span className="hidden lg:inline">
+                እንኳን ወደ <span className="text-emerald-800">{CHURCH.name}</span> በደህና መጡ
+              </span>
             </motion.h1>
             <motion.p
               variants={staggerItem}
-              className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+              className="mx-auto mt-4 max-w-xl text-center text-sm leading-relaxed text-slate-600 sm:text-[15px] lg:mx-0 lg:text-left"
             >
               የክርስቶስን ወንጌል ለሁሉም በማድረስ፣ አማኞችን በሕያው የእግዚአብሔር ቃል በማነጽና ለፍሬያማ መንፈሳዊ አገልግሎት ለማብቃት እንተጋለን።
             </motion.p>
 
             <motion.div
               variants={staggerItem}
-              className="mt-6 flex flex-wrap gap-2.5"
+              className="mt-6 hidden flex-wrap justify-center gap-2.5 lg:flex lg:justify-start"
             >
               <button
                 onClick={() => onNavigate("about")}
@@ -331,15 +391,15 @@ export function HomePage({
       </section>
 
       {/* WELCOME */}
-      <section className="mx-auto max-w-7xl px-4 pt-2 pb-2">
+      <section className="mx-auto max-w-7xl px-4 pt-4 pb-2">
         <motion.div
           {...fadeUp}
-          className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-[#fdfcf8] to-amber-50 p-6 sm:p-9"
+          className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-[#fdfcf8] to-amber-50 p-5 sm:p-9"
         >
           <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-amber-200/40 blur-3xl" />
           <div className="relative grid items-center gap-7 lg:grid-cols-[1.05fr_1fr]">
             <div>
-              <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl text-center lg:text-left">
                 እንኳን ወደ ቤተክርስትያናችን በደህና መጡ
               </h2>
 
@@ -350,23 +410,74 @@ export function HomePage({
                 <p className="text-sm font-semibold leading-relaxed text-slate-800">
                   እንኳን ወደ ቤተክርስቲያናችን ይፋዊ ድረ-ገጽ በደህና መጣችሁ!
                 </p>
-                <p className="text-sm leading-relaxed text-slate-600">
+                <p className="text-[15px] leading-[1.9] text-slate-600 sm:text-sm sm:leading-relaxed">
                   ቤተክርስቲያናችን የእግዚአብሔር ፍቅር የሚገለጥባት፣ የእውነት ቃል የሚሰበክባት እና እያንዳንዱ አማኝ በመንፈሳዊ ማንነቱ የሚያድግባት መንፈሳዊ ቤተሰብ ናት። በዚህ ድረ-ገጽ አማካኝነት የቃሉን ትምህርቶች፣ የአምልኮ ፕሮግራሞቻችንን፣ እና ልዩ ልዩ አገልግሎቶቻችንን እንድትከታተሉ በታላቅ ደስታ እንጋብዛችኋለን።
                 </p>
-                <p className="text-sm leading-relaxed text-slate-600">
-                  በሕይወታችሁ ውስጥ እውነተኛ ሰላም፣ ፈውስ እና ትስፋ የሚገኘው በክርስቶስ ኢየሱስ ብቻ ነው። በኅብረታችን መካከል ተገኝታችሁ አብረን እንድናመልክ፣ በመንፈሳዊ ሕይወት አብረን እንድንጠነክር፣ እና ወንጌልን ለሌሎች በማድረስ የእግዚአብሔርን መንግሥት አብረን እንድናሰፋ ሁልጊዜ በራችን ክፍት ነው።
+                <AnimatePresence initial={false}>
+                  {showFullWelcome && (
+                    <motion.div
+                      key="full-welcome"
+                      initial={reduce ? false : { height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                                                                    transition={{ duration: 0.35, ease: EASE }}
+                       className="overflow-hidden sm:hidden"
+                    >
+                      <p className="pb-0.5 text-[15px] leading-[1.9] text-slate-600 sm:text-sm sm:leading-relaxed">
+                  በሕይወታችሁ ውስጥ እውነተኛ ሰላም፣ ፈውስ እና ተስፋ የሚገኘው በክርስቶስ ኢየሱስ ብቻ ነው። በኅብረታችን መካከል ተገኝታችሁ አብረን እንድናመልክ፣ በመንፈሳዊ ሕይወት አብረን እንድንጠነክር፣ እና ወንጌልን ለሌሎች በማድረስ የእግዚአብሔርን መንግሥት አብረን እንድናሰፋ ሁልጊዜ በራችን ክፍት ነው።
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-stone-200 pt-3">
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                                                  {/* Desktop: full welcome message always visible, no toggle */}
+                 <p className="hidden pb-0.5 text-sm leading-relaxed text-slate-600 sm:block">
+                   በሕይወታችሁ ውስጥ እውነተኛ ሰላም፣ ፈውስ እና ተስፋ የሚገኘው በክርስቶስ ኢየሱስ ብቻ ነው። በኅብረታችን መካከል ተገኝታችሁ አብረን እንድናመልክ፣ በመንፈሳዊ ሕይወት አብረን እንድንጠነክር፣ እና ወንጌልን ለሌሎች በማድረስ የእግዚአብሔርን መንግሥት አብረን እንድናሰፋ ሁልጊዜ በራችን ክፍት ነው።
+                 </p>
+
+                                  <button
+                   type="button"
+                   onClick={() => setShowFullWelcome((v) => !v)}
+                   aria-expanded={showFullWelcome}
+                   className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 transition hover:text-emerald-900 hover:decoration-amber-400 sm:hidden"
+                 >
+                  {showFullWelcome ? "ያነሰ አሳይ" : "ሙሉ መልእክቱን አንብብ"}
+                  <CaretDoubleDown
+                    size={14}
+                    weight="bold"
+                    className={
+                      showFullWelcome ? "rotate-180 transition-transform" : "transition-transform"
+                    }
+                  />
+                </button>
+
+                <div className="mt-3 flex flex-col gap-2 border-t border-dashed border-stone-200 pt-3 sm:gap-1">
                   <div className="flex items-center gap-2.5">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">ፓስተር አስቻለው ሞላ</p>
-                      
-                    </div>
-                  </div>
-                  <p className="text-right text-xs font-semibold text-amber-800">
+                     <p className="text-[13px] font-bold text-slate-900">ፓስተር አስቻለው ሞላ</p>
+                   </div>
+                  <p className="text-left text-[13px] font-semibold text-amber-800">
                     እግዚአብሔር አብዝቶ ይባርካችሁ!
                   </p>
                 </div>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-start">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("about")}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 active:scale-95 sm:w-auto sm:px-5 sm:py-3"
+                >
+                  ስለ እኛ
+                  <ArrowRight size={15} weight="bold" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onPrayer}
+                  className="hidden sm:flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-stone-50 active:scale-95 sm:px-5 sm:py-3"
+                >
+                  <Heart size={15} weight="fill" />
+                  ጸሎት ይጠይቁ
+                </button>
               </div>
 
               <p className="hidden mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
@@ -424,7 +535,7 @@ export function HomePage({
                 src="https://dala-prod-public-storage.s3.eu-west-1.amazonaws.com/attachments/5d4203a0-9c98-4474-95e2-9727b99c5257/1796390851802_Gemini_Generated_Image_7v4q9i7v4q9i7v4q.webp"
                 alt="የቤተክርስትያናችን ህንፃ ውጫዊ እይታ"
                 loading="lazy"
-                className="relative w-full rounded-2xl border border-emerald-200/70 object-cover shadow-lg"
+                className="relative aspect-[16/10] w-full rounded-2xl border border-emerald-200/70 object-cover shadow-lg lg:aspect-auto"
               />
             </motion.div>
           </div>
@@ -436,38 +547,59 @@ export function HomePage({
         <SectionTitle
           kicker="የሳምንቱ መርሃ ግብር"
           title="የአገልግሎት ሰዓታት"
-          desc="ሁሉም ሰዓታት በኢትዮጵያ አቆጣጠር ናቸው። የሳምንቱ የጋራ ጉባኤዎች መርሃ ግብር — በሁሉም አገልግሎት ላይ እንኳን በደህና መጡ።"
+          desc="ሁሉም ሰዓታት በኢትዮጵያ አቆጣጠር ናቸው።"
         />
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_TIMES.map((s, i) => {
+                <div className="mt-8 grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+           {SERVICE_TIMES.map((s, i) => {
             const Icon = iconMap[s.icon];
             return (
               <motion.div
                 key={s.id}
                 {...fadeUp}
                 transition={{ ...fadeUp.transition, delay: i * 0.04 }}
-                className="group rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-emerald-300 hover:shadow-md"
+                className={`group rounded-2xl border border-stone-200 bg-white p-3.5 transition hover:border-emerald-300 hover:shadow-md sm:p-5${
+                  !showAllServices && i >= 3 ? " hidden sm:block" : ""
+                }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800 transition group-hover:bg-emerald-100">
-                    <Icon size={18} weight="bold" />
-                  </span>
-                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">
+                                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100 sm:h-10 sm:w-10">
+                     <Icon size={18} weight="bold" />
+                   </span>
+                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:px-2.5 sm:py-1">
                     {s.day}
                   </span>
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{s.title}</h3>
+                                 <h3 className="mt-2 text-sm font-bold text-slate-900 sm:mt-3">{s.title}</h3>
                 <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                   <Calendar size={12} /> {s.time}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">{s.detail}</p>
-                <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
+                                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:mt-2">{s.detail}</p>
+                 <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500 sm:mt-3">
                   <MapPin size={11} /> {s.place}
                 </p>
               </motion.div>
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={() => setShowAllServices((v) => !v)}
+          aria-expanded={showAllServices}
+          className="mx-auto mt-4 flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 transition hover:text-emerald-900 hover:decoration-amber-400 sm:hidden"
+        >
+          {showAllServices
+            ? "ያነሰ አሳይ"
+            : `ሁሉንም ${SERVICE_TIMES.length} የአገልግሎት ሰዓታት አሳይ`}
+          <CaretDoubleDown
+            size={14}
+            weight="bold"
+            className={
+              showAllServices
+                ? "rotate-180 transition-transform"
+                : "transition-transform"
+            }
+          />
+        </button>
       </section>
 
       {/* MINISTRIES */}
@@ -475,9 +607,9 @@ export function HomePage({
         <SectionTitle
           kicker="አገልግሎቶች"
           title="በአገልግሎት ውስጥ ይሳተፉ"
-          desc="እያንዳንዱ ሰው ስጦታውን የሚጠቀምበት ቦታ አለው። ከስድስቱ አገልግሎቶች አንዱን ይምረጡ።"
+          desc="እያንዳንዱ ሰው ጸጋውን የሚጠቀምበት ቦታ አለው።"
         />
-        <div className="mt-8 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {MINISTRIES.map((m, i) => {
             const Icon = ministryIcon[m.icon];
             return (
@@ -495,7 +627,9 @@ export function HomePage({
                     joinMinistry(m);
                   }
                 }}
-                className="group flex cursor-pointer items-start gap-2.5 rounded-2xl border border-stone-200 bg-white p-3.5 transition hover:border-amber-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+                className={`group flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl border border-stone-200 bg-white p-3 transition hover:border-amber-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:flex-row sm:gap-2.5 sm:p-3.5${
+                  !showAllMinistries && i >= 6 ? " hidden sm:flex" : ""
+                }`}
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100">
                   <Icon size={17} weight="bold" />
@@ -510,71 +644,85 @@ export function HomePage({
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={() => setShowAllMinistries((v) => !v)}
+          aria-expanded={showAllMinistries}
+          className="mx-auto mt-4 flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 transition hover:text-emerald-900 hover:decoration-amber-400 sm:hidden"
+        >
+          {showAllMinistries
+            ? "ያነሰ አሳይ"
+            : `ሁሉንም ${MINISTRIES.length} አገልግሎቶች አሳይ`}
+          <CaretDoubleDown
+            size={14}
+            weight="bold"
+            className={
+              showAllMinistries
+                ? "rotate-180 transition-transform"
+                : "transition-transform"
+            }
+          />
+        </button>
       </section>
 
       {/* EVENTS + GIVING */}
-      <section className="bg-emerald-950 py-12 text-emerald-50">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 lg:grid-cols-2">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
-              የሚመጡ ፕሮግራሞች
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold">በጋራ የምንገኝባቸው ጊዜያት</h2>
-            <ul className="mt-5 space-y-2.5">
-              {EVENTS.slice(0, 3).map((e) => (
-                <li
-                  key={e.id}
-                  className="rounded-xl border border-emerald-800 bg-emerald-900/50 p-3.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold">{e.title}</p>
-                    <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                      {e.date}
+      <section className="relative overflow-hidden bg-[#0A1A2F] text-slate-100 [background:radial-gradient(120%_120%_at_100%_0%,#123055_0%,#0A1A2F_58%)]">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+          <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+            <div aria-label="የአገልግሎታችን ተፅዕኖ በቁጥር">
+              <p className="text-[13px] font-bold uppercase tracking-[0.2em] text-amber-300">
+                የአገልግሎታችን ተፅዕኖ
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+                በቁጥር የሚታይ እድገት
+              </h2>
+              <div className="mt-6 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:max-w-lg lg:gap-3">
+                {IMPACT_STATS.map((stat, i) => (
+                  <motion.div
+                    key={stat.label}
+                    {...fadeUp}
+                    transition={{ ...fadeUp.transition, delay: i * 0.1 }}
+                    whileHover={reduce ? undefined : { y: -3 }}
+                    className="group flex flex-col items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-amber-400/40 sm:flex-row sm:items-center sm:gap-3.5 sm:p-5"
+                  >
+                    <span className="inline-flex shrink-0 rounded-xl bg-amber-400/10 p-2.5">
+                      <stat.Icon size={22} weight="duotone" className="text-amber-300" />
                     </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-emerald-200/70">
-                    {e.time} · {e.place}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => onNavigate("events")}
-              className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
-            >
-              ሁሉንም ፕሮግራሞች <ArrowRight size={12} weight="bold" />
-            </button>
-          </div>
-
-          <div className="rounded-2xl border border-amber-500/30 bg-emerald-900/40 p-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
-              መስጠትና ድጋፍ
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold">በፍቅር ይሳተፉ</h2>
-            <p className="mt-3 text-xs leading-relaxed text-emerald-100/80">
-              አስራትዎን፣ በኩራትዎንና ልዩ መዋጮዎን በኢትዮጵያ ንግድ ባንክ ወይም በቴሌብር በቀላሉ ማስተላለፍ
-              ይችላሉ። ሁሉም የባንክ መረጃዎች በአንድ ጠቅታ ይቀዳሉ።
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                onClick={onGive}
-                className="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-amber-400 active:scale-95"
-              >
-                <HandHeart size={15} weight="fill" /> የመስጠት መመሪያ
-              </button>
-              <button
-                onClick={onPrayer}
-                className="flex items-center gap-2 rounded-xl border border-emerald-700 px-4 py-2.5 text-xs font-semibold text-emerald-50 transition hover:bg-emerald-900"
-              >
-                <Heart size={14} weight="fill" /> ጸሎት ይጠይቁ
-              </button>
+                    <div className="min-w-0">
+                      <CountUp to={stat.value} />
+                      <p className="mt-0.5 break-words text-[13px] leading-snug text-slate-300">
+                        {stat.label}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
             </div>
-            <p className="mt-4 border-t border-emerald-800 pt-3 text-[11px] text-emerald-200/60">
-              {CHURCH.verseRef} · “{CHURCH.verse}”
-            </p>
+
+            <div className="rounded-3xl border border-amber-400/25 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-7 shadow-2xl shadow-black/30 sm:p-9 lg:mt-[88px]">
+              <p className="text-[13px] font-bold uppercase tracking-[0.2em] text-amber-300">
+                መስጠትና ድጋፍ
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+                በፍቅር ይሳተፉ
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300">
+                አስራትዎን፣ በኩራትዎንና ልዩ መዋጮዎን በኢትዮጵያ ንግድ ባንክ ወይም በቴሌብር በቀላሉ ማስተላለፍ
+                ይችላሉ። ሁሉም የባንክ መረጃዎች በአንድ ቦታ።
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  onClick={onGive}
+                  className="flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-[#0A1A2F] transition hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1A2F] active:scale-95"
+                >
+                  <HandHeart size={18} weight="fill" /> የባንክ ሂሳብ ቁጥሮች
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+      <ScriptureDivider />
       <MinistryJoinDialog
         ministry={joinTarget}
         onClose={() => setJoinTarget(null)}

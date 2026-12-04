@@ -14,7 +14,7 @@ import {
   Play,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { ARTICLES, CBE_ACCOUNT, CHURCH, EVENTS, SERMONS, SERVICE_TIMES, TOPICS } from "../data/churchData";
+import { ARTICLES, BANK_ACCOUNTS, CHURCH, EVENTS, SERMONS, SERVICE_TIMES, TOPICS } from "../data/churchData";
 import type { PageKey, Sermon } from "../types";
 
 const fade = {
@@ -408,10 +408,11 @@ export function ContactPage({ onGive, onPrayer }: { onGive: () => void; onPrayer
 
           <div className="rounded-2xl border border-stone-200 bg-white p-5">
             <p className="text-xs font-semibold text-slate-500">የባንክ ሂሳብ</p>
-            <p className="mt-2 text-sm font-semibold text-slate-900">{CBE_ACCOUNT.holder}</p>
-            <p className="mt-1 text-xs text-slate-500">
-              {CBE_ACCOUNT.number} · {CBE_ACCOUNT.branch}
+            <p className="mt-2 text-sm font-semibold text-slate-900">{BANK_ACCOUNTS[0].bank}</p>
+            <p className="mt-1 break-all font-mono text-[13px] leading-relaxed text-slate-600">
+              {BANK_ACCOUNTS[0].number}
             </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{BANK_ACCOUNTS[0].holder}</p>
             <button
               onClick={onGive}
               className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline"

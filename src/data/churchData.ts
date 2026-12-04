@@ -39,6 +39,7 @@ export const CHURCH = {
     youtube: "https://youtube.com",
     telegram: "https://telegram.org",
     facebook: "https://facebook.com",
+    tiktok: "https://tiktok.com",
   },
 };
 
@@ -572,7 +573,7 @@ export const GIVING_PURPOSES: GivingPurpose[] = [
   {
     id: "g2",
     title: "የሕንፃ ግንባታ",
-    detail: "ለአዲሱ የህፃናትና የወጣቶች አዳራሽ ግንባታ የሚውል መዋጮ።",
+    detail: "ለአዲሱ ህንጻ ግንባታ የሚውል።",
   },
   {
     id: "g3",
@@ -582,15 +583,27 @@ export const GIVING_PURPOSES: GivingPurpose[] = [
   {
     id: "g4",
     title: "ለዕረፍት ቤት ድጋፍ",
-    detail: "ለአረጋውያን፣ ለአልጋ ተኝቶችና ለልጆች የሚደረግ የፍቅር አገልግሎት።",
+    detail: "ለአረጋውያን፣ በአልጋ ላይ ላሉ ታማሚዎች፣ ለልጆች የሚደረግ የፍቅር አገልግሎት።",
   },
 ];
 
-export const CBE_ACCOUNT: BankAccount = {
-  holder: "መካኒሳ ሙሉ ወንጌል አጥቢያ ቤተክርስትያን",
-  number: "1000456789012",
-  branch: "መካኒሳ ቅርንጫፍ",
-};
+export const BANK_ACCOUNTS: BankAccount[] = [
+  {
+    bank: "የኢትዮጵያ ንግድ ባንክ",
+    holder: "መካኒሳ ሙሉ ወንጌል አጥቢያ ቤተክርስትያን",
+    number: "1000012775168",
+  },
+  {
+    bank: "ብርሃን ባንክ",
+    holder: "መካኒሳ ሙሉ ወንጌል አጥቢያ ቤተክርስትያን",
+    number: "2502440100266",
+  },
+  {
+    bank: "አዋሽ ባንክ",
+    holder: "መካኒሳ ሙሉ ወንጌል አጥቢያ ቤተክርስትያን",
+    number: "01304181402300",
+  },
+];
 
 export const TELEBIRR: TelebirrInfo = {
   number: "0912345678",

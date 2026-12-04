@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle, X } from "@phosphor-icons/react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -69,7 +70,16 @@ export default function MinistryJoinDialog({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border-stone-200 bg-white p-5 sm:p-6">
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[calc(100dvh-2.5rem)] w-full max-w-[calc(100%-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl border-stone-200 bg-white p-5 sm:max-w-md sm:p-6"
+      >
+        <DialogClose
+          className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-full text-slate-400 transition-colors hover:bg-stone-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+          aria-label="ዝጋ"
+        >
+          <X size={20} />
+        </DialogClose>
         {ministry === null ? null : submitted ? (
           <div className="flex flex-col items-center py-2 text-center">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-700 sm:h-14 sm:w-14">

@@ -87,9 +87,9 @@ export interface GivingPurpose {
 }
 
 export interface BankAccount {
+  bank: string;
   holder: string;
   number: string;
-  branch: string;
 }
 
 export interface TelebirrInfo {

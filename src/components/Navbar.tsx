@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar,
+  CaretRight,
   Envelope,
   FacebookLogo,
-  Heart,
   List,
   MapPin,
   Phone,
   TelegramLogo,
+  TiktokLogo,
   X,
   YoutubeLogo,
 } from "@phosphor-icons/react";
-import { toast } from "sonner";
 import { CHURCH, LOGO_URL, NAV_ITEMS, SERVICE_TIMES } from "../data/churchData";
 import type { PageKey } from "../types";
 
@@ -36,7 +36,7 @@ export function ChurchMark({ size = 44 }: { size?: number }) {
   );
 }
 
-export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarProps) {
+export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const isHome = page === "home";
@@ -87,8 +87,6 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
     setOpen(false);
   };
 
-  const live = () => toast.info("የእሁድ አምልኮ በቀጥታ ስርጭት ከ2፡30 ሰዓት ጀምሮ ይታያል።");
-
   return (
     <motion.header
       animate={
@@ -117,8 +115,11 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
               <MapPin size={11} weight="bold" className="text-amber-600" />
-              <span>መካኒሳ</span>
-              <span aria-hidden="true" className="h-1 w-1 rotate-45 rounded-[1px] bg-gradient-to-br from-amber-400 to-amber-600" />
+              <span>ጀሞ ሚካኤል</span>
+              <span aria-hidden="true" className="relative grid h-2 w-2 shrink-0 place-items-center">
+                <span className="absolute inset-0 rounded-full bg-amber-400/30 blur-[1.5px]" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_0_4px_rgba(217,119,6,0.45)] ring-1 ring-amber-200/70" />
+              </span>
               <span>አዲስ አበባ</span>
             </span>
           </span>
@@ -148,22 +149,6 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
 
         <div className="flex items-center gap-2">
           <button
-            onClick={live}
-            className="hidden items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 sm:flex"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-600" />
-            </span>
-            የቀጥታ ስርጭት
-          </button>
-          <button
-            onClick={onPrayer}
-            className="hidden items-center gap-1.5 rounded-full bg-emerald-800 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-900 active:scale-95 sm:flex"
-          >
-            <Heart size={14} weight="fill" /> የጸሎት ጥያቄ
-          </button>
-          <button
             onClick={() => setOpen((v) => !v)}
             aria-label="ምናሌ"
             className="grid h-10 w-10 place-items-center rounded-xl border border-stone-300 text-slate-700 transition hover:bg-stone-100 lg:hidden"
@@ -190,11 +175,11 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
                   </p>
                   <p className="mt-1 flex items-center gap-1.5 text-[13px] text-slate-500">
                     <MapPin size={12} weight="bold" className="text-amber-600" />
-                    <span>መካኒሳ</span>
-                    <span
-                      aria-hidden="true"
-                      className="h-1 w-1 rotate-45 rounded-[1px] bg-gradient-to-br from-amber-400 to-amber-600"
-                    />
+                    <span>ጀሞ ሚካኤል</span>
+                    <span aria-hidden="true" className="relative grid h-2 w-2 shrink-0 place-items-center">
+                      <span className="absolute inset-0 rounded-full bg-amber-400/30 blur-[1.5px]" />
+                      <span className="relative h-1.5 w-1.5 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_0_4px_rgba(217,119,6,0.45)] ring-1 ring-amber-200/70" />
+                    </span>
                     <span>አዲስ አበባ</span>
                   </p>
                 </div>
@@ -212,22 +197,13 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
                   {item.label}
                 </button>
               ))}
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <button
-                  onClick={() => {
-                    setOpen(false);
-                    onPrayer();
-                  }}
-                  className="rounded-xl bg-emerald-800 px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  የጸሎት ጥያቄ
-                </button>
+              <div className="pt-2">
                 <button
                   onClick={() => {
                     setOpen(false);
                     onGive();
                   }}
-                  className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900"
+                  className="w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-900"
                 >
                   መስጠት
                 </button>
@@ -242,34 +218,29 @@ export default function Navbar({ page, onNavigate, onGive, onPrayer }: NavbarPro
 
 export function SiteFooter({
   onNavigate,
-  onGive,
-  onPrayer,
 }: {
   onNavigate: (page: PageKey) => void;
   onGive: () => void;
   onPrayer: () => void;
 }) {
   return (
-    <footer className="mt-16 border-t border-emerald-900/30 bg-emerald-950 text-emerald-50">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-7 px-4 py-8 sm:gap-10 sm:py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="col-span-2 sm:col-span-1">
+    <footer className="border-t border-emerald-900/30 bg-emerald-950 text-emerald-50">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-5 gap-y-8 px-5 py-10 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-10 sm:px-8 sm:py-12 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+        <div className="min-w-0">
           <div className="flex items-center gap-3">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white p-1">
               <ChurchMark size={40} />
             </span>
             <div>
               <p className="font-display text-sm font-bold leading-tight">{CHURCH.name}</p>
-              <p className="text-[11px] text-emerald-200/70">{CHURCH.latin}</p>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-emerald-100/70">
-            {CHURCH.tagline}። ከ{founded(CHURCH.founded)} ጀምሮ በመካኒሳ አካባቢ ቃሉን እያገለገልን እንገኛለን።
-          </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex justify-center gap-2 sm:justify-start">
             {[
               { href: CHURCH.socials.youtube, icon: YoutubeLogo, label: "YouTube" },
               { href: CHURCH.socials.telegram, icon: TelegramLogo, label: "Telegram" },
               { href: CHURCH.socials.facebook, icon: FacebookLogo, label: "Facebook" },
+              { href: CHURCH.socials.tiktok, icon: TiktokLogo, label: "TikTok" },
             ].map((s) => (
               <a
                 key={s.label}
@@ -285,83 +256,104 @@ export function SiteFooter({
           </div>
         </div>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">ገጾች</p>
-          <ul className="mt-3 space-y-2 text-xs text-emerald-100/80">
-            {NAV_ITEMS.map((item) => (
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-amber-300">ገጾች</p>
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:block sm:space-y-2.5">
+            {NAV_ITEMS.filter((item) => item.key !== "sermons").map((item) => (
               <li key={item.key}>
-                <button onClick={() => onNavigate(item.key)} className="hover:text-white">
-                  {item.label}
+                <button
+                  onClick={() => onNavigate(item.key)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-emerald-900/60 bg-emerald-900/25 px-3 py-2.5 text-left text-sm text-emerald-100/80 transition hover:text-white active:bg-emerald-900/60 sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+                >
+                  <span className="min-w-0">{item.label}</span>
+                  <CaretRight
+                    size={12}
+                    weight="bold"
+                    className="shrink-0 text-amber-300 sm:hidden"
+                  />
                 </button>
               </li>
             ))}
-            <li>
-              <button onClick={onGive} className="hover:text-white">
-                መስጠትና ድጋፍ
-              </button>
-            </li>
-            <li>
-              <button onClick={onPrayer} className="hover:text-white">
-                የጸሎት ጥያቄ
-              </button>
-            </li>
           </ul>
         </div>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">የአምልኮ ሰዓታት</p>
-          <ul className="mt-3 space-y-2 text-xs text-emerald-100/80">
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-amber-300">የአምልኮ ሰዓታት</p>
+          <ul className="mt-3 divide-y divide-emerald-900/50 sm:divide-y-0 sm:space-y-2.5">
             {SERVICE_TIMES.slice(0, 4).map((s) => (
-              <li key={s.id} className="flex items-start gap-2">
-                <Calendar size={13} className="mt-0.5 shrink-0 text-amber-300" />
-                <span>
-                  <span className="font-semibold text-emerald-50">{s.day}</span> · {s.title}
-                  <span className="block text-[11px] text-emerald-200/60">{s.time}</span>
+              <li
+                key={s.id}
+                className="flex items-center justify-between gap-3 py-2.5 text-emerald-100/80 sm:py-0 lg:items-start"
+              >
+                <span className="flex min-w-0 items-start gap-2">
+                  <Calendar size={14} className="mt-0.5 shrink-0 text-amber-300" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-snug text-emerald-50">
+                      {s.day}
+                    </span>
+                    <span className="block text-[13px] leading-snug">{s.title}</span>
+                  </span>
+                </span>
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-emerald-900/40 px-2 py-1 text-[13px] font-semibold text-amber-200 sm:bg-transparent sm:px-0 sm:py-0 sm:text-emerald-200/70">
+                  {s.time}
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="col-span-2 sm:col-span-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">አግኙን</p>
-          <ul className="mt-3 space-y-2 text-xs text-emerald-100/80">
-            <li className="flex items-start gap-2">
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-amber-300">አድራሻችን</p>
+          <ul className="mt-3 space-y-2.5 text-sm text-emerald-100/80">
+            <li>
               <a
                 href={CHURCH.mapUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-start gap-2 transition hover:text-amber-200 hover:underline"
+                className="flex min-h-[44px] items-start gap-3 rounded-lg bg-emerald-900/25 p-3 text-sm leading-relaxed transition hover:text-amber-200 hover:underline sm:min-h-0 sm:rounded-none sm:bg-transparent sm:p-0"
               >
-                <MapPin size={13} className="mt-0.5 shrink-0 text-amber-300" />
-                {CHURCH.address}
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-900/60 text-amber-300 sm:h-4 sm:w-4 sm:bg-transparent">
+                  <MapPin size={14} />
+                </span>
+                ጀሞ ሚካኤል፣ ከመብራቱ ወደ አየር ጤና በሚወስደው መንገድ 400 ሜትር እንደሄዱ በስተቀኝ ያገኙናል
               </a>
             </li>
-            <li className="flex items-center gap-2">
-              <Phone size={13} className="shrink-0 text-amber-300" />
-              {CHURCH.phone}
+            <li>
+              <a
+                href={`tel:${CHURCH.phone}`}
+                className="flex min-h-[44px] items-center gap-3 rounded-lg bg-emerald-900/25 p-3 text-sm transition hover:text-amber-200 sm:min-h-0 sm:rounded-none sm:bg-transparent sm:p-0"
+              >
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-900/60 text-amber-300 sm:h-4 sm:w-4 sm:bg-transparent">
+                  <Phone size={14} />
+                </span>
+                {CHURCH.phone}
+              </a>
             </li>
-            <li className="flex items-center gap-2">
-              <Envelope size={13} className="shrink-0 text-amber-300" />
-              {CHURCH.email}
+            <li>
+              <a
+                href={`mailto:${CHURCH.email}`}
+                className="flex min-h-[44px] items-start gap-3 rounded-lg bg-emerald-900/25 p-3 text-sm transition hover:text-amber-200 sm:min-h-0 sm:rounded-none sm:bg-transparent sm:p-0"
+              >
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-900/60 text-amber-300 sm:h-4 sm:w-4 sm:bg-transparent">
+                  <Envelope size={14} />
+                </span>
+                <span className="min-w-0 break-all">{CHURCH.email}</span>
+              </a>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-emerald-900">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-2 px-4 py-3 text-center text-[11px] text-emerald-200/60 sm:py-4">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-2 px-5 py-4 text-center text-[13px] text-emerald-200/70 sm:px-8 sm:py-4">
           <p>
-            © {ethiopianYear()} ዓ.ም {CHURCH.name} · መብቱ በህግ የተጠበቀ ነው።
+            © {ethiopianYear()} ዓ.ም {CHURCH.name}
           </p>
+          <p className="text-emerald-200/60">በሚዲያ ቡድኑ የተዘጋጀ</p>
         </div>
       </div>
     </footer>
   );
-}
-
-function founded(label: string) {
-  return label.replace(" ዓ.ም", " ዓ.ም.");
 }
 
 function ethiopianYear(d = new Date()) {
