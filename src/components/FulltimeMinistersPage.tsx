@@ -156,7 +156,7 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
       {/* ── What is full-time ministry ──────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 py-14">
         <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-9">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:items-center sm:gap-2 sm:text-left">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-800">
               <Books size={17} weight="bold" />
             </span>
@@ -164,7 +164,7 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
               የሙሉ ጊዜ አገልግሎት ምንድን ነው?
             </h2>
           </div>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
+          <p className="mx-auto mt-3 max-w-3xl text-center text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-left">
             የሙሉ ጊዜ አገልግሎት ማለት ጊዜያቸውንና ሃይላቸውን ሙሉ በሙሉ ለቤተክርስቲያኗ
             መንፈሳዊ ስራ የሰጡ የተቀደሱ አገልጋዮች ናቸው — በቃሉ፣ በጸሎት፣ በእረኝነትና በወንጌል
             ስርጭት ያገለግላሉ። እነሱ የሚሰሩት ስራ የተለያየ ቢሆንም ግባቸው አንድ ነው፦
@@ -174,7 +174,7 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
             {CALLING_POINTS.map((p) => (
               <div
                 key={p.title}
-                className="flex gap-3 rounded-xl border border-stone-100 bg-[#fdfcf8] p-4"
+                className="flex flex-col items-center gap-3 rounded-xl border border-stone-100 bg-[#fdfcf8] p-4 text-center sm:flex-row sm:items-start sm:gap-3 sm:text-left"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-800">
                   <p.icon size={16} weight="bold" />

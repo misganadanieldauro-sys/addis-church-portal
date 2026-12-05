@@ -52,31 +52,24 @@ export default function MinisterDirectory({ onPrayer }: Props) {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-500 sm:self-auto">
-          <UsersThree size={14} className="text-emerald-700" /> {shown.length} አገልጋዮች
+          <UsersThree size={14} className="text-emerald-700" /> {FULL_TIME_MINISTERS.length} የሙሉ ጊዜ አገልጋዮች
         </span>
       </div>
 
       {/* Filter tabs */}
-      <div className="relative mt-5 -mx-4 sm:mx-0">
+      <div className="mt-5">
         <div
           role="tablist"
           aria-label="የአገልግሎት ክፍሎች"
-          className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+          className="flex flex-wrap justify-center gap-2 sm:justify-start"
         >
           {departments.map((d) => (
             <button
               key={d}
               role="tab"
               aria-selected={active === d}
-              onClick={(event) => {
-                setActive(d);
-                event.currentTarget.scrollIntoView({
-                  behavior: reduce ? "auto" : "smooth",
-                  inline: "center",
-                  block: "nearest",
-                });
-              }}
-              className={`relative inline-flex min-h-[44px] shrink-0 snap-center items-center justify-center rounded-full px-4 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/50 ${
+              onClick={() => setActive(d)}
+              className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/50 ${
                 active === d
                   ? "text-white"
                   : "border border-stone-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-800"
@@ -95,8 +88,6 @@ export default function MinisterDirectory({ onPrayer }: Props) {
             </button>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#fdfcf8] to-transparent sm:hidden" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#fdfcf8] to-transparent sm:hidden" />
       </div>
 
       {/* Photo card grid */}
@@ -128,7 +119,7 @@ export default function MinisterDirectory({ onPrayer }: Props) {
             onClick={() => setActive(departments[0])}
             className="mt-3 text-sm font-semibold text-emerald-800 underline"
           >
-            ሁሉንም አገልጋዮች አሳይ
+            ሁሉንም የሙሉ ጊዜ አገልጋዮች አሳይ
           </button>
         </div>
       )}
