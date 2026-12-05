@@ -32,6 +32,12 @@ interface Props {
    * still at top / bottom-left / bottom-right. Desktop stays unchanged.
    */
   staticOrbitOnMobile?: boolean;
+  /**
+   * When true, all orbit badges (avatars and crosses) are hidden below the
+   * 1024px breakpoint, leaving only the dashed ring, revolving text, glow and
+   * floating medallion. Desktop is unchanged.
+   */
+  hideAvatarsOnMobile?: boolean;
 }
 
 export default function HeroLogoMotif({
@@ -41,6 +47,7 @@ export default function HeroLogoMotif({
   logoAlt = "የቤተክርስቲያኑ ምልክት",
   orbitAvatars,
   staticOrbitOnMobile = false,
+  hideAvatarsOnMobile = false,
 }: Props) {
   const reduce = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(
@@ -58,8 +65,14 @@ export default function HeroLogoMotif({
   // Reduced-motion users never see orbit motion; pages that opt in with
   // `staticOrbitOnMobile` also freeze it below the 1024px breakpoint.
   const orbitStatic = Boolean(reduce) || (staticOrbitOnMobile && !isDesktop);
-  const avatars = orbitAvatars && orbitAvatars.length >= 3 ? orbitAvatars : null;
+  const avatars =
+    orbitAvatars && orbitAvatars.length >= 3 && !(hideAvatarsOnMobile && !isDesktop)
+      ? orbitAvatars
+      : null;
   const badgePad = avatars ? "p-0.5" : "p-1";
+  // When opted in and below the desktop breakpoint, drop every orbit badge
+  // entirely (avatars AND the cross fallback) so the mobile motif stays clean.
+  const hideBadges = hideAvatarsOnMobile && !isDesktop;
 
   const renderBadge = (index: number, size: number) => {
     const avatar = avatars?.[index];
@@ -100,6 +113,8 @@ export default function HeroLogoMotif({
         }
         className="absolute inset-0 rounded-full border-2 border-dashed border-amber-300/70"
       >
+        {!hideBadges && (
+        <>
         <span
           className={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full ${badgeBg} ${badgePad} text-amber-600`}
         >
@@ -161,6 +176,8 @@ export default function HeroLogoMotif({
             {renderBadge(2, 16)}
           </motion.span>
         </span>
+        </>
+        )}
       </motion.div>
 
       <motion.div

@@ -57,6 +57,7 @@ export interface FullTimeMinister {
   department: string;
   bio: string;
   initials: string;
+  photo: string;
   since: string;
   verse: string;
   phone: string;

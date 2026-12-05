@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -7,21 +6,17 @@ import {
   CaretDoubleDown,
   CheckCircle,
   Clock,
-  Envelope,
   HandHeart,
   Heart,
   MapPin,
   Megaphone,
   MusicNotes,
-  Phone,
-  Quotes,
   ShieldCheck,
-  Sparkle,
-  UsersThree,
 } from "@phosphor-icons/react";
 import { FULL_TIME_MINISTERS } from "../data/churchData";
 import type { PageKey } from "../types";
 import HeroLogoMotif from "./HeroLogoMotif";
+import MinisterDirectory from "./MinisterDirectory";
 import avatarFemale from "../assets/avatar-female.svg";
 import avatarMale from "../assets/avatar-male.svg";
 
@@ -55,18 +50,7 @@ const CALLING_POINTS = [
 ];
 
 export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: Props) {
-  const departments = useMemo(
-    () => ["ሁሉም", ...Array.from(new Set(FULL_TIME_MINISTERS.map((m) => m.department)))],
-    [],
-  );
-  const [active, setActive] = useState(departments[0]);
-  const shown = useMemo(
-    () =>
-      active === "ሁሉም"
-        ? FULL_TIME_MINISTERS
-        : FULL_TIME_MINISTERS.filter((m) => m.department === active),
-    [active],
-  );
+  const deptCount = new Set(FULL_TIME_MINISTERS.map((m) => m.department)).size;
   const reduce = useReducedMotion();
 
   return (
@@ -76,12 +60,12 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-0 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
         <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-0 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10 lg:py-20">
-          <div className="order-2 lg:order-1">
+          <div className="order-2 text-center lg:order-1 lg:text-left">
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut", delay: 0.05 }}
-            className="mt-10 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl lg:mt-5"
+            className="mx-auto mt-10 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl lg:mx-0 lg:mt-5"
           >
             ሙሉ ጊዜ አገልጋዮች
           </motion.h1>
@@ -89,14 +73,14 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut", delay: 0.12 }}
-            className="mt-4 max-w-2xl text-sm leading-relaxed text-emerald-100/80 sm:text-base"
+            className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-emerald-100/80 sm:text-base lg:mx-0"
           >
             ቤተክርስቲያናችን ከእግዚአብሔር ጋር በጥልቅ ቅርርብ የተመሠረተች ናት፤ ሙሉ ጊዜ አገልጋዮቿም ሕይወታቸውን ለጸሎትና ለቃሉ ሰጥተው ምዕመናንን በፍቅር ለማገልገል ራሳቸውን የቀደሱ ናቸው። እያንዳንዱ አገልጋይ ከእግዚአብሔር ጋር በዕለት ተዕለት ኅብረት እየተመላለሰ፣ ማኅበረሰቡን በጸሎት፣ በምክርና በእረኝነት ለመንከባከብ ሙሉ ጊዜውን የሰጠ ነው።
           </motion.p>
-          <div className="mt-10 grid max-w-2xl grid-cols-2 gap-3">
+          <div className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-3 lg:mx-0">
             {[
               { k: `${FULL_TIME_MINISTERS.length}`, v: "ሙሉ ጊዜ አገልጋዮች" },
-              { k: `${departments.length - 1}`, v: "የአገልግሎት ክፍሎች" },
+              { k: `${deptCount}`, v: "የአገልግሎት ክፍሎች" },
             ].map((s) => (
               <div
                 key={s.v}
@@ -132,6 +116,7 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
             />
             <HeroLogoMotif
               staticOrbitOnMobile
+              hideAvatarsOnMobile
               badgeBg="bg-emerald-950"
               ringTextFill="#a7f3d0"
               ringText="ሙሉ ጊዜ አገልጋዮች"
@@ -165,115 +150,8 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
           </motion.div>
         </div>
       </section>
-      {/* ── Department tabs ────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-12">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-              የአገልግሎት ክፍሎች
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              በአገልግሎት መስክ ይምረጡና የየራሳቸውን አገልጋዮች ይመልከቱ።
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-500 sm:self-auto">
-            <UsersThree size={13} className="text-emerald-700" /> {shown.length} አገልጋዮች
-          </span>
-        </div>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          {departments.map((d) => (
-            <button
-              key={d}
-              onClick={() => setActive(d)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                active === d
-                  ? "bg-emerald-800 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-800"
-              }`}
-            >
-              {d}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Minister cards ─────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 pb-4">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((m, i) => (
-            <motion.article
-              key={m.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.35, ease: "easeOut", delay: i * 0.04 }}
-              className="group flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
-            >
-              <div className="flex items-start gap-3.5">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-800 to-emerald-600 font-display text-base font-bold text-amber-200 shadow-sm">
-                  {m.initials}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="truncate font-display text-base font-bold text-slate-900">
-                    {m.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs font-semibold text-emerald-800">{m.role}</p>
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                    <Sparkle size={10} weight="fill" /> {m.department}
-                  </span>
-                </div>
-              </div>
-
-              <p className="mt-3.5 text-xs leading-relaxed text-slate-600">{m.bio}</p>
-
-              <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-stone-50 px-3 py-2 text-[11px] italic leading-relaxed text-stone-600">
-                <Quotes size={12} weight="fill" className="mt-0.5 shrink-0 text-amber-600" />
-                {m.verse}
-              </p>
-
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
-                <span className="inline-flex items-center gap-1">
-                  <Calendar size={12} className="text-amber-600" /> {m.since}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Phone size={12} className="text-emerald-700" /> {m.phone}
-                </span>
-              </div>
-
-              <div className="mt-4 flex gap-2 pt-1">
-                <button
-                  onClick={onPrayer}
-                  className="flex-1 rounded-lg bg-emerald-800 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-emerald-900 active:scale-95"
-                >
-                  በጸሎት አስብ
-                </button>
-                <a
-                  href={`mailto:${m.email}`}
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-stone-200 px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"
-                >
-                  <Envelope size={12} /> ያግኙ
-                </a>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-
-        {shown.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-            <UsersThree size={28} className="mx-auto text-stone-400" />
-            <p className="mt-3 text-sm font-semibold text-slate-700">
-              በዚህ ክፍል አገልጋይ አልተገኘም።
-            </p>
-            <button
-              onClick={() => setActive(departments[0])}
-              className="mt-3 text-xs font-semibold text-emerald-800 underline"
-            >
-              ሁሉንም አገልጋዮች አሳይ
-            </button>
-          </div>
-        )}
-      </section>
+      {/* ── Minister directory ─────────────────────────────────── */}
+      <MinisterDirectory onPrayer={onPrayer} />
 
       {/* ── What is full-time ministry ──────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 py-14">
