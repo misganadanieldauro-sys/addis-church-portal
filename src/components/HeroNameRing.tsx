@@ -5,10 +5,24 @@ import { CHURCH } from "../data/churchData";
  * Circular animated text ring: the church name revolves around the hero logo.
  * Mobile/tablet only (`lg:hidden`) — desktop hero stays exactly as before.
  */
-const RING_TEXT = `${CHURCH.name} · `;
+const DEFAULT_RING_TEXT = `${CHURCH.name} · `;
 
-export default function HeroNameRing() {
+/** Repeat «text · » enough times to fill the 886-unit circular path. */
+function buildRingText(text: string) {
+  const label = `${text} · `;
+  const repeats = Math.max(2, Math.ceil(40 / label.length));
+  return label.repeat(repeats);
+}
+
+export default function HeroNameRing({
+  fill = "#065f46",
+  text,
+}: {
+  fill?: string;
+  text?: string;
+}) {
   const reduce = useReducedMotion();
+  const ringText = text ? buildRingText(text) : DEFAULT_RING_TEXT.repeat(2);
 
   return (
     <motion.div
@@ -27,7 +41,7 @@ export default function HeroNameRing() {
         </defs>
         <text
           className="font-display"
-          fill="#065f46"
+          fill={fill}
           fontSize="15"
           fontWeight="600"
           letterSpacing="0.1em"
@@ -38,7 +52,7 @@ export default function HeroNameRing() {
             textLength="886"
             lengthAdjust="spacing"
           >
-            {RING_TEXT.repeat(2)}
+            {ringText}
           </textPath>
         </text>
       </svg>

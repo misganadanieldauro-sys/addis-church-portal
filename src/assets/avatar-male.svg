@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <defs>
+    <clipPath id="maleAvatarClip">
+      <circle cx="32" cy="32" r="32" />
+    </clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="#d1fae5" />
+  <g clip-path="url(#maleAvatarClip)" fill="#065f46">
+    <path d="M5 63c0-13.3 12.1-22 27-22s27 8.7 27 22v9H5z" />
+    <rect x="27" y="32" width="10" height="12" rx="3" />
+    <circle cx="32" cy="25" r="10.5" />
+    <path d="M21.5 24a10.5 10.5 0 0 1 21 0z" />
+  </g>
+</svg>

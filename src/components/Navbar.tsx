@@ -39,19 +39,19 @@ export function ChurchMark({ size = 44 }: { size?: number }) {
 export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
-  const isHome = page === "home";
+  // Pages whose first screen is owned by the full-height hero motif on mobile:
+  // the bar stays out of the way on load and slides in once the visitor scrolls.
+  const isFullHero = page === "home" || page === "ministers";
 
-  // Mobile home only: the bar stays out of the way on load and slides in
-  // once the visitor scrolls past the hero headline.
   const [hidden, setHidden] = useState(
     () =>
-      page === "home" &&
+      isFullHero &&
       typeof window !== "undefined" &&
       window.matchMedia("(max-width: 1023px)").matches,
   );
 
   useEffect(() => {
-    if (!isHome) {
+    if (!isFullHero) {
       setHidden(false);
       return;
     }
@@ -78,7 +78,7 @@ export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
       window.removeEventListener("scroll", sync);
       desktop.removeEventListener("change", sync);
     };
-  }, [isHome]);
+  }, [isFullHero]);
 
   const barHidden = hidden && !open;
 
@@ -88,16 +88,19 @@ export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
   };
 
   return (
+    <>
     <motion.header
       animate={
         reduce
           ? { opacity: barHidden ? 0 : 1 }
-          : { y: barHidden ? "-110%" : "0%", opacity: 1 }
+          : isFullHero
+            ? { clipPath: barHidden ? "inset(0 0 100% 100% round 16px)" : "inset(0 0 0% 0% round 0px)", opacity: barHidden ? 0 : 1 }
+            : { y: barHidden ? "-110%" : "0%", opacity: 1 }
       }
       transition={{ duration: 0.3, ease: "easeOut" }}
       style={{ pointerEvents: barHidden ? "none" : "auto" }}
       className={`z-50 border-b border-stone-200/80 bg-[#fdfcf8]/90 backdrop-blur-lg ${
-        isHome ? "fixed inset-x-0 top-0 lg:sticky" : "sticky top-0"
+        isFullHero ? "fixed inset-x-0 top-0 lg:sticky" : "sticky top-0"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-20">
@@ -148,13 +151,24 @@ export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-label="ምናሌ"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-stone-300 text-slate-700 transition hover:bg-stone-100 lg:hidden"
-          >
-            {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
-          </button>
+          {isFullHero && !barHidden && !reduce ? (
+            <motion.button
+              layoutId="mobile-menu-trigger"
+              onClick={() => setOpen((v) => !v)}
+              aria-label="ምናሌ"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-stone-300 text-slate-700 transition hover:bg-stone-100 lg:hidden"
+            >
+              {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            </motion.button>
+          ) : (
+            <button
+              onClick={() => setOpen((v) => !v)}
+              aria-label="ምናሌ"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-stone-300 text-slate-700 transition hover:bg-stone-100 lg:hidden"
+            >
+              {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -213,6 +227,34 @@ export default function Navbar({ page, onNavigate, onGive }: NavbarProps) {
         )}
       </AnimatePresence>
     </motion.header>
+
+    {/* Blended floating hamburger: shown only while the full-screen logo hero owns
+        the first viewport (home + ministers, mobile). Transparent fill so it reads
+        as part of each hero instead of the cream navbar. Uses shared layoutId for
+        seamless morph into the in-bar button. */}
+    <AnimatePresence>
+      {barHidden && isFullHero && (
+        <motion.button
+          key="floating-menu"
+          layoutId={reduce ? undefined : "mobile-menu-trigger"}
+          initial={reduce ? { opacity: 0 } : { opacity: 0.8 }}
+          animate={{ opacity: 1 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { layout: { duration: 0.3, ease: "easeOut" }, opacity: { duration: 0.15 } }}
+          onClick={() => setOpen(true)}
+          aria-label="ምናሌ"
+          aria-expanded={open}
+          className={`fixed right-4 top-4 z-50 grid h-10 w-10 place-items-center rounded-xl border bg-transparent transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 lg:hidden ${
+            page === "ministers"
+              ? "border-emerald-100/30 text-emerald-50 hover:bg-emerald-50/10 active:bg-emerald-50/20"
+              : "border-emerald-900/20 text-emerald-900 hover:bg-emerald-900/5 active:bg-emerald-900/10"
+          }`}
+        >
+          <List size={18} weight="bold" />
+        </motion.button>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
 

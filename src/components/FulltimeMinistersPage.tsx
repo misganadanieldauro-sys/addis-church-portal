@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Books,
   Calendar,
+  CaretDoubleDown,
   CheckCircle,
   Clock,
-  Cross,
   Envelope,
   HandHeart,
   Heart,
@@ -21,6 +21,9 @@ import {
 } from "@phosphor-icons/react";
 import { FULL_TIME_MINISTERS } from "../data/churchData";
 import type { PageKey } from "../types";
+import HeroLogoMotif from "./HeroLogoMotif";
+import avatarFemale from "../assets/avatar-female.svg";
+import avatarMale from "../assets/avatar-male.svg";
 
 interface Props {
   onNavigate: (page: PageKey) => void;
@@ -64,6 +67,7 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
         : FULL_TIME_MINISTERS.filter((m) => m.department === active),
     [active],
   );
+  const reduce = useReducedMotion();
 
   return (
     <div className="bg-[#fdfcf8]">
@@ -71,20 +75,13 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
       <section className="relative overflow-hidden border-b border-stone-200 bg-gradient-to-b from-emerald-950 via-emerald-900 to-emerald-950 text-emerald-50">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-0 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:py-20">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300"
-          >
-            <Cross size={13} weight="bold" /> የቤተክርስቲያኗ ሙሉ ጊዜ አገልጋዮች
-          </motion.span>
+        <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-14 pt-0 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10 lg:py-20">
+          <div className="order-2 lg:order-1">
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut", delay: 0.05 }}
-            className="mt-5 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl"
+            className="mt-10 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl lg:mt-5"
           >
             ሙሉ ጊዜ አገልጋዮች
           </motion.h1>
@@ -94,28 +91,12 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
             transition={{ duration: 0.45, ease: "easeOut", delay: 0.12 }}
             className="mt-4 max-w-2xl text-sm leading-relaxed text-emerald-100/80 sm:text-base"
           >
-            ራሳቸውን ለእግዚአብሔር አድርሰው በቀን ሙሉ ለመንፈሳዊ አገልግሎት የተቀደሱ ወንድሞችና እህቶች።
-            በጸሎት፣ በቃሉና በእረኝነት አገልግሎት ቤተክርስቲያኗን ይመራሉ።
+            ቤተክርስቲያናችን ከእግዚአብሔር ጋር በጥልቅ ቅርርብ የተመሠረተች ናት፤ ሙሉ ጊዜ አገልጋዮቿም ሕይወታቸውን ለጸሎትና ለቃሉ ሰጥተው ምዕመናንን በፍቅር ለማገልገል ራሳቸውን የቀደሱ ናቸው። እያንዳንዱ አገልጋይ ከእግዚአብሔር ጋር በዕለት ተዕለት ኅብረት እየተመላለሰ፣ ማኅበረሰቡን በጸሎት፣ በምክርና በእረኝነት ለመንከባከብ ሙሉ ጊዜውን የሰጠ ነው።
           </motion.p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              onClick={onPrayer}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-emerald-950 shadow-sm transition hover:bg-amber-400 active:scale-95"
-            >
-              <Heart size={15} weight="fill" /> የጸሎት ጥያቄ አቅርብ
-            </button>
-            <button
-              onClick={onGive}
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-700 bg-emerald-900/60 px-5 py-2.5 text-sm font-semibold text-emerald-50 transition hover:bg-emerald-800 active:scale-95"
-            >
-              <HandHeart size={15} weight="bold" /> አገልግሎቱን ደግፍ
-            </button>
-          </div>
-          <div className="mt-10 grid max-w-2xl grid-cols-3 gap-3">
+          <div className="mt-10 grid max-w-2xl grid-cols-2 gap-3">
             {[
               { k: `${FULL_TIME_MINISTERS.length}`, v: "ሙሉ ጊዜ አገልጋዮች" },
               { k: `${departments.length - 1}`, v: "የአገልግሎት ክፍሎች" },
-              { k: "24/7", v: "የጸሎት እንክብካቤ" },
             ].map((s) => (
               <div
                 key={s.v}
@@ -126,9 +107,64 @@ export default function FulltimeMinistersPage({ onNavigate, onGive, onPrayer }: 
               </div>
             ))}
           </div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, x: reduce ? 0 : 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
+            className="relative order-1 mx-auto flex min-h-[100svh] w-full max-w-sm flex-col items-center justify-center lg:order-2 lg:min-h-0 lg:max-w-none"
+          >
+            <div className="pointer-events-none absolute -inset-6 hidden rounded-full bg-amber-400/10 blur-3xl lg:block" />
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 rounded-full bg-amber-400/10 blur-3xl lg:hidden"
+              animate={
+                reduce
+                  ? undefined
+                  : { opacity: [0.45, 1, 0.45], scale: [0.96, 1.06, 0.96] }
+              }
+              transition={
+                reduce
+                  ? undefined
+                  : { duration: 4, repeat: Infinity, ease: "easeInOut" }
+              }
+            />
+            <HeroLogoMotif
+              staticOrbitOnMobile
+              badgeBg="bg-emerald-950"
+              ringTextFill="#a7f3d0"
+              ringText="ሙሉ ጊዜ አገልጋዮች"
+              orbitAvatars={[
+                {
+                  src: avatarFemale,
+                  alt: "የሴት አገልጋይ ምስል",
+                },
+                {
+                  src: avatarMale,
+                  alt: "የወንድ አገልጋይ ምስል",
+                },
+                {
+                  src: avatarFemale,
+                  alt: "የሴት አገልጋይ ምስል",
+                },
+              ]}
+            />
+            <div className="pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 lg:hidden">
+              <motion.span
+                aria-hidden
+                animate={reduce ? undefined : { y: [0, 6, 0], opacity: [0.6, 1, 0.6] }}
+                transition={
+                  reduce ? undefined : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
+                }
+                className="block text-amber-300"
+              >
+                <CaretDoubleDown size={22} weight="bold" />
+              </motion.span>
+            </div>
+          </motion.div>
         </div>
       </section>
-
       {/* ── Department tabs ────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 pt-12">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
